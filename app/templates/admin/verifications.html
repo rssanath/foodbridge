@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Verification Requests Queue — FoodBridge Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  {% include "admin/sidebar.html" %}
+
+  <div class="dashboard-main">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Organization Verification Queue</h1>
+        <p class="text-muted mb-0">Audit submitted business licenses, NGO registration numbers, and addresses to protect food safety.</p>
+      </div>
+      <div>
+        <span class="badge bg-warning text-dark px-3 py-2 fs-6">
+          <i class="bi bi-hourglass-split me-1"></i>{{ pending_users|length }} Applications Pending
+        </span>
+      </div>
+    </div>
+
+    <!-- Pending Applications Cards -->
+    {% if pending_users %}
+      <div class="row g-4 mb-5">
+        {% for u in pending_users %}
+          <div class="col-lg-6">
+            <div class="fb-card h-100 border-start border-4 {{ 'border-success' if u.is_restaurant else 'border-primary' }}">
+              <div class="fb-card-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="rounded-circle p-2 {{ 'bg-success-subtle text-success' if u.is_restaurant else 'bg-primary-subtle text-primary' }}">
+                    <i class="bi {{ 'bi-shop' if u.is_restaurant else 'bi-building' }}"></i>
+                  </div>
+                  <div>
+                    <h5 class="h6 fw-bold mb-0">{{ u.restaurant_profile.restaurant_name if u.is_restaurant and u.restaurant_profile else (u.ngo_profile.ngo_name if u.is_ngo and u.ngo_profile else u.name) }}</h5>
+                    <small class="text-muted">Registered {{ u.created_at|timeago }}</small>
+                  </div>
+                </div>
+                <span class="badge {{ 'bg-success-subtle text-success' if u.is_restaurant else 'bg-primary-subtle text-primary' }} text-uppercase">
+                  {{ u.role }}
+                </span>
+              </div>
+
+              <div class="fb-card-body">
+                <div class="row g-2 mb-3 small">
+                  <div class="col-6">
+                    <span class="text-muted d-block">Authorized Rep:</span>
+                    <strong>{{ u.name }}</strong>
+                  </div>
+                  <div class="col-6">
+                    <span class="text-muted d-block">Phone:</span>
+                    <strong>{{ u.phone }}</strong>
+                  </div>
+                  <div class="col-6">
+                    <span class="text-muted d-block">Official Email:</span>
+                    <strong>{{ u.email }}</strong>
+                  </div>
+                  <div class="col-6">
+                    {% if u.is_restaurant and u.restaurant_profile %}
+                      <span class="text-muted d-block">FSSAI / License:</span>
+                      <strong>{{ u.restaurant_profile.fssai_license or 'Pending document' }}</strong>
+                    {% elif u.is_ngo and u.ngo_profile %}
+                      <span class="text-muted d-block">Registration ID:</span>
+                      <strong>{{ u.ngo_profile.registration_number }}</strong>
+                    {% endif %}
+                  </div>
+                  <div class="col-12 mt-2">
+                    <span class="text-muted d-block">Operating Address:</span>
+                    <strong>{{ u.restaurant_profile.address if u.is_restaurant and u.restaurant_profile else (u.ngo_profile.address if u.is_ngo and u.ngo_profile else 'Not specified') }}</strong>
+                  </div>
+                </div>
+
+                <!-- Verification Action Form -->
+                <form method="POST" action="{{ url_for('admin.update_user_status', id=u.id) }}" class="border-top pt-3">
+                  <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">Auditor Verification Notes</label>
+                    <input type="text" name="notes" class="form-control form-control-sm" placeholder="e.g. Verified registration via state charity registry; address confirmed">
+                  </div>
+
+                  <div class="d-flex justify-content-end gap-2">
+                    <button type="submit" name="action" value="reject" class="btn btn-sm btn-outline-danger" onclick="return confirm('Reject this application?');">
+                      <i class="bi bi-x-circle me-1"></i>Decline Application
+                    </button>
+                    <button type="submit" name="action" value="approve" class="btn btn-sm btn-success px-3">
+                      <i class="bi bi-check-circle me-1"></i>Approve & Activate
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="fb-card p-5 text-center mb-5">
+        <i class="bi bi-shield-check text-success fs-1 mb-2 d-block"></i>
+        <h5 class="fw-bold">Queue is Clean!</h5>
+        <p class="text-muted small">No pending restaurant or NGO verification requests awaiting decision.</p>
+      </div>
+    {% endif %}
+
+    <!-- Recently Audited Log -->
+    <div class="fb-card">
+      <div class="fb-card-header">
+        <h5 class="h6 fw-bold mb-0">Recently Audited Entities</h5>
+      </div>
+      <div class="fb-card-body p-0">
+        <div class="table-responsive">
+          <table class="fb-table">
+            <thead>
+              <tr>
+                <th>Entity / Representative</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Auditor Notes</th>
+                <th>Audit Timestamp</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in recent_reviewed %}
+                <tr>
+                  <td>
+                    <div class="fw-bold">{{ u.name }}</div>
+                    <small class="text-muted">{{ u.email }}</small>
+                  </td>
+                  <td><span class="badge bg-light text-dark border">{{ u.role }}</span></td>
+                  <td>
+                    {% if u.verification_status == 'approved' %}
+                      <span class="badge bg-success-subtle text-success">Approved</span>
+                    {% else %}
+                      <span class="badge bg-danger-subtle text-danger">Rejected</span>
+                    {% endif %}
+                  </td>
+                  <td><small class="text-muted">{{ u.verification_notes or 'Standard verification pass' }}</small></td>
+                  <td><small>{{ u.updated_at|timeago }}</small></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

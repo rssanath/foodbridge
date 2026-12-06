@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}System Audit Logs — FoodBridge Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  {% include "admin/sidebar.html" %}
+
+  <div class="dashboard-main">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1">System Audit & Activity Logs</h1>
+        <p class="text-muted mb-0">Immutable tracking of user authorizations, donations, reservations, and handovers.</p>
+      </div>
+      <div>
+        <span class="badge bg-light text-dark border px-3 py-2">
+          Latest <strong>{{ logs|length }}</strong> Events
+        </span>
+      </div>
+    </div>
+
+    <div class="fb-card">
+      <div class="fb-card-body p-0">
+        <div class="table-responsive">
+          <table class="fb-table">
+            <thead>
+              <tr>
+                <th>Event ID</th>
+                <th>Activity Type</th>
+                <th>Description</th>
+                <th>Actor User</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for log in logs %}
+                <tr>
+                  <td><code>LOG-{{ log.id }}</code></td>
+                  <td>
+                    {% if 'REGISTER' in log.activity_type %}
+                      <span class="badge bg-primary-subtle text-primary">USER_REGISTER</span>
+                    {% elif 'LOGIN' in log.activity_type %}
+                      <span class="badge bg-secondary-subtle text-secondary">USER_LOGIN</span>
+                    {% elif 'DONATION' in log.activity_type %}
+                      <span class="badge bg-success-subtle text-success">DONATION</span>
+                    {% elif 'RESERVATION' in log.activity_type %}
+                      <span class="badge bg-warning-subtle text-warning">RESERVATION</span>
+                    {% elif 'COLLECTION' in log.activity_type %}
+                      <span class="badge bg-info-subtle text-info">COLLECTION</span>
+                    {% elif 'VERIFIED' in log.activity_type %}
+                      <span class="badge bg-success border border-success">VERIFIED</span>
+                    {% else %}
+                      <span class="badge bg-light text-dark border">{{ log.activity_type }}</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ log.description }}</td>
+                  <td>
+                    {% if log.user %}
+                      <strong>{{ log.user.name }}</strong>
+                      <small class="text-muted d-block">{{ log.user.email }}</small>
+                    {% else %}
+                      <span class="text-muted">System Automated</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div>{{ log.timestamp|datetimeformat }}</div>
+                    <small class="text-muted">{{ log.timestamp|timeago }}</small>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

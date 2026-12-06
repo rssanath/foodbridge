@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Kitchen Profile — FoodBridge{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  {% include "restaurant/sidebar.html" %}
+
+  <div class="dashboard-main">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Kitchen & Restaurant Profile</h1>
+        <p class="text-muted mb-0">Update contact information, pickup addresses, and kitchen details.</p>
+      </div>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="fb-card p-4 p-md-5">
+          <form method="POST" action="{{ url_for('restaurant.profile') }}">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Restaurant Business Name</label>
+                <input type="text" name="restaurant_name" value="{{ restaurant.restaurant_name }}" class="form-control" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Cuisine / Kitchen Type</label>
+                <input type="text" name="cuisine_type" value="{{ restaurant.cuisine_type }}" class="form-control">
+              </div>
+
+              <div class="col-md-8">
+                <label class="form-label small fw-bold">Default Pickup Address</label>
+                <input type="text" name="address" value="{{ restaurant.address }}" class="form-control" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Area / City Location</label>
+                <input type="text" name="location" value="{{ restaurant.location }}" class="form-control" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Head Chef / Contact Person</label>
+                <input type="text" name="contact_person" value="{{ restaurant.contact_person }}" class="form-control" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Contact Phone</label>
+                <input type="text" name="phone" value="{{ current_user.phone }}" class="form-control" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">FSSAI / Health Permit ID</label>
+                <input type="text" name="fssai_license" value="{{ restaurant.fssai_license or '' }}" class="form-control">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-bold">Kitchen Description & Community Focus</label>
+                <textarea name="description" rows="3" class="form-control">{{ restaurant.description or '' }}</textarea>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top text-end">
+              <button type="submit" class="btn btn-fb-primary px-4">
+                <i class="bi bi-check2-circle me-1"></i>Save Profile Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}User Management — FoodBridge Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  {% include "admin/sidebar.html" %}
+
+  <div class="dashboard-main">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1">User Directory & Permissions</h1>
+        <p class="text-muted mb-0">Manage registered restaurants, NGOs, administrators, and security status.</p>
+      </div>
+      <div>
+        <a href="{{ url_for('admin.verifications') }}" class="btn btn-warning text-dark fw-bold">
+          <i class="bi bi-patch-check me-1"></i>Review Pending Queue
+        </a>
+      </div>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="fb-card p-3 mb-4">
+      <form method="GET" action="{{ url_for('admin.users') }}" class="row g-2 align-items-center">
+        <div class="col-md-5">
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" name="q" value="{{ search_q }}" class="form-control" placeholder="Search by name, email, or phone...">
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <select name="role" class="form-select">
+            <option value="All" {{ 'selected' if role_filter == 'All' else '' }}>All Roles</option>
+            <option value="restaurant" {{ 'selected' if role_filter == 'restaurant' else '' }}>Restaurants Only</option>
+            <option value="ngo" {{ 'selected' if role_filter == 'ngo' else '' }}>NGOs Only</option>
+            <option value="admin" {{ 'selected' if role_filter == 'admin' else '' }}>Admins Only</option>
+          </select>
+        </div>
+        <div class="col-md-2 col-6">
+          <select name="status" class="form-select">
+            <option value="All" {{ 'selected' if status_filter == 'All' else '' }}>All Verification</option>
+            <option value="approved" {{ 'selected' if status_filter == 'approved' else '' }}>Approved</option>
+            <option value="pending" {{ 'selected' if status_filter == 'pending' else '' }}>Pending</option>
+            <option value="rejected" {{ 'selected' if status_filter == 'rejected' else '' }}>Rejected</option>
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-fb-primary w-100">Filter</button>
+          <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Users Table -->
+    <div class="fb-card">
+      <div class="fb-card-body p-0">
+        <div class="table-responsive">
+          <table class="fb-table">
+            <thead>
+              <tr>
+                <th>User / Organization</th>
+                <th>Role</th>
+                <th>Phone</th>
+                <th>Verification</th>
+                <th>Account Status</th>
+                <th>Created</th>
+                <th class="text-end">Manage Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+                <tr>
+                  <td>
+                    <div class="fw-bold">{{ u.name }}</div>
+                    <small class="text-muted">{{ u.email }}</small>
+                    {% if u.is_restaurant and u.restaurant_profile %}
+                      <div class="small text-success"><i class="bi bi-shop me-1"></i>{{ u.restaurant_profile.restaurant_name }} ({{ u.restaurant_profile.location }})</div>
+                    {% elif u.is_ngo and u.ngo_profile %}
+                      <div class="small text-primary"><i class="bi bi-building me-1"></i>{{ u.ngo_profile.ngo_name }} ({{ u.ngo_profile.location }})</div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if u.role == 'restaurant' %}
+                      <span class="badge bg-success-subtle text-success">Restaurant</span>
+                    {% elif u.role == 'ngo' %}
+                      <span class="badge bg-primary-subtle text-primary">NGO</span>
+                    {% else %}
+                      <span class="badge bg-danger-subtle text-danger">Admin</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ u.phone }}</td>
+                  <td>
+                    {% if u.verification_status == 'approved' %}
+                      <span class="badge bg-success border border-success"><i class="bi bi-check-circle me-1"></i>Approved</span>
+                    {% elif u.verification_status == 'pending' %}
+                      <span class="badge bg-warning text-dark border"><i class="bi bi-clock me-1"></i>Pending</span>
+                    {% else %}
+                      <span class="badge bg-danger border"><i class="bi bi-x-circle me-1"></i>Rejected</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if u.is_active %}
+                      <span class="badge bg-success-subtle text-success">Active</span>
+                    {% else %}
+                      <span class="badge bg-secondary">Suspended</span>
+                    {% endif %}
+                  </td>
+                  <td><small>{{ u.created_at|datetimeformat }}</small></td>
+                  <td class="text-end">
+                    <div class="dropdown">
+                      <button class="btn btn-sm btn-light border dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        Actions
+                      </button>
+                      <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        {% if u.verification_status != 'approved' %}
+                          <li>
+                            <form method="POST" action="{{ url_for('admin.update_user_status', id=u.id) }}">
+                              <input type="hidden" name="action" value="approve">
+                              <button type="submit" class="dropdown-item text-success">
+                                <i class="bi bi-check-circle me-2"></i>Approve Verification
+                              </button>
+                            </form>
+                          </li>
+                        {% endif %}
+                        {% if u.verification_status != 'rejected' and u.role != 'admin' %}
+                          <li>
+                            <form method="POST" action="{{ url_for('admin.update_user_status', id=u.id) }}">
+                              <input type="hidden" name="action" value="reject">
+                              <button type="submit" class="dropdown-item text-warning" onclick="return confirm('Mark this user as rejected?');">
+                                <i class="bi bi-x-circle me-2"></i>Reject Verification
+                              </button>
+                            </form>
+                          </li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        {% if u.is_active and u.role != 'admin' %}
+                          <li>
+                            <form method="POST" action="{{ url_for('admin.update_user_status', id=u.id) }}">
+                              <input type="hidden" name="action" value="suspend">
+                              <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Suspend this user account?');">
+                                <i class="bi bi-slash-circle me-2"></i>Suspend Account
+                              </button>
+                            </form>
+                          </li>
+                        {% elif not u.is_active %}
+                          <li>
+                            <form method="POST" action="{{ url_for('admin.update_user_status', id=u.id) }}">
+                              <input type="hidden" name="action" value="reactivate">
+                              <button type="submit" class="dropdown-item text-success">
+                                <i class="bi bi-arrow-repeat me-2"></i>Reactivate Account
+                              </button>
+                            </form>
+                          </li>
+                        {% endif %}
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

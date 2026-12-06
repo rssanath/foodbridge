@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}All Reservations — FoodBridge Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  {% include "admin/sidebar.html" %}
+
+  <div class="dashboard-main">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Platform Reservations Monitor</h1>
+        <p class="text-muted mb-0">Track commitments between restaurant donors and non-profit recipients.</p>
+      </div>
+      <div>
+        <span class="badge bg-light text-dark border px-3 py-2">
+          Total Reservations: <strong>{{ reservations|length }}</strong>
+        </span>
+      </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="fb-card p-3 mb-4">
+      <form method="GET" action="{{ url_for('admin.reservations') }}" class="row g-2 align-items-center">
+        <div class="col-md-9">
+          <select name="status" class="form-select">
+            <option value="All" {{ 'selected' if status == 'All' else '' }}>All Reservation Statuses</option>
+            <option value="Pending" {{ 'selected' if status == 'Pending' else '' }}>Pending</option>
+            <option value="Approved" {{ 'selected' if status == 'Approved' else '' }}>Approved</option>
+            <option value="Collected" {{ 'selected' if status == 'Collected' else '' }}>Collected</option>
+            <option value="Rejected" {{ 'selected' if status == 'Rejected' else '' }}>Rejected</option>
+            <option value="Cancelled" {{ 'selected' if status == 'Cancelled' else '' }}>Cancelled</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-fb-primary w-100">Filter</button>
+          <a href="{{ url_for('admin.reservations') }}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="fb-card">
+      <div class="fb-card-body p-0">
+        <div class="table-responsive">
+          <table class="fb-table">
+            <thead>
+              <tr>
+                <th>Res #</th>
+                <th>NGO Recipient</th>
+                <th>Restaurant Donor</th>
+                <th>Batch Requested</th>
+                <th>Quantity</th>
+                <th>Created</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for res in reservations %}
+                <tr>
+                  <td><strong>#{{ res.id }}</strong></td>
+                  <td>
+                    <div class="fw-bold">{{ res.ngo.ngo_name }}</div>
+                    <small class="text-muted">{{ res.ngo.location }}</small>
+                  </td>
+                  <td>
+                    <div class="fw-bold">{{ res.donation.restaurant.restaurant_name }}</div>
+                    <small class="text-muted">{{ res.donation.restaurant.location }}</small>
+                  </td>
+                  <td>
+                    <div class="fw-bold">{{ res.donation.food_name }}</div>
+                    <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ res.pickup_time }}</small>
+                  </td>
+                  <td>
+                    <span class="badge bg-light text-dark border">
+                      {{ res.requested_quantity }} {{ res.donation.unit }}
+                    </span>
+                  </td>
+                  <td><small>{{ res.created_at|datetimeformat }}</small></td>
+                  <td>
+                    {% if res.status == 'Pending' %}
+                      <span class="badge bg-warning-subtle text-warning">Pending</span>
+                    {% elif res.status == 'Approved' %}
+                      <span class="badge bg-success-subtle text-success">Approved (OTP: {{ res.pickup_otp }})</span>
+                    {% elif res.status == 'Collected' %}
+                      <span class="badge bg-primary-subtle text-primary">Collected</span>
+                    {% elif res.status == 'Rejected' %}
+                      <span class="badge bg-danger-subtle text-danger">Rejected</span>
+                    {% else %}
+                      <span class="badge bg-secondary">{{ res.status }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

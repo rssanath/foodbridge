@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Administrator Control Center — FoodBridge{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  {% include "admin/sidebar.html" %}
+
+  <div class="dashboard-main">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Administrative Overview</h1>
+        <p class="text-muted mb-0">Platform governance, verification queues, hunger metrics, and security logs.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.verifications') }}" class="btn btn-warning text-dark fw-bold position-relative">
+          <i class="bi bi-patch-check me-1"></i>Pending Verifications
+          {% if pending_verifications > 0 %}
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+              {{ pending_verifications }}
+            </span>
+          {% endif %}
+        </a>
+        <a href="{{ url_for('admin.reports') }}" class="btn btn-fb-primary">
+          <i class="bi bi-bar-chart me-1"></i>Analytics
+        </a>
+      </div>
+    </div>
+
+    <!-- Core Governance Metrics -->
+    <div class="row g-3 mb-4">
+      <div class="col-xl-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon forest">
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ total_users }}</div>
+            <div class="stat-label">Total Users</div>
+            <small class="text-muted">{{ restaurants_count }} Kitchens, {{ ngos_count }} NGOs</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon yellow">
+            <i class="bi bi-patch-question-fill"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ pending_verifications }}</div>
+            <div class="stat-label">Pending Approval</div>
+            <small class="text-muted">Awaiting credential audit</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon green">
+            <i class="bi bi-box-seam"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ total_donations }}</div>
+            <div class="stat-label">Total Surplus Batches</div>
+            <small class="text-muted">{{ active_reservations }} active reservations</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon orange">
+            <i class="bi bi-heart-pulse-fill"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ "{:,}".format(impact.total_meals_rescued) }}</div>
+            <div class="stat-label">Total Meals Rescued</div>
+            <small class="text-muted">{{ impact.total_kg_rescued }} kg diverted</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Pending Verification Review Box -->
+      <div class="col-lg-6">
+        <div class="fb-card h-100">
+          <div class="fb-card-header bg-light">
+            <h5 class="h6 fw-bold mb-0 d-flex align-items-center gap-2">
+              <i class="bi bi-shield-check text-warning"></i>
+              <span>Verification Applications</span>
+              <span class="badge bg-warning text-dark">{{ pending_users|length }}</span>
+            </h5>
+            <a href="{{ url_for('admin.verifications') }}" class="small fw-semibold text-decoration-none">Full Queue</a>
+          </div>
+          <div class="fb-card-body p-0">
+            {% if pending_users %}
+              <div class="table-responsive">
+                <table class="fb-table">
+                  <thead>
+                    <tr>
+                      <th>User / Entity</th>
+                      <th>Type</th>
+                      <th>Registered</th>
+                      <th class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for u in pending_users %}
+                      <tr>
+                        <td>
+                          <div class="fw-bold">{{ u.name }}</div>
+                          <small class="text-muted">{{ u.email }}</small>
+                        </td>
+                        <td>
+                          {% if u.role == 'restaurant' %}
+                            <span class="badge bg-success-subtle text-success">Restaurant</span>
+                          {% else %}
+                            <span class="badge bg-primary-subtle text-primary">NGO</span>
+                          {% endif %}
+                        </td>
+                        <td><small>{{ u.created_at|timeago }}</small></td>
+                        <td class="text-end">
+                          <form method="POST" action="{{ url_for('admin.update_user_status', id=u.id) }}" class="d-inline">
+                            <input type="hidden" name="action" value="approve">
+                            <button type="submit" class="btn btn-sm btn-success px-2 py-1" title="Approve User">
+                              <i class="bi bi-check-lg"></i>
+                            </button>
+                          </form>
+                          <form method="POST" action="{{ url_for('admin.update_user_status', id=u.id) }}" class="d-inline">
+                            <input type="hidden" name="action" value="reject">
+                            <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1" title="Reject User" onclick="return confirm('Reject this application?');">
+                              <i class="bi bi-x-lg"></i>
+                            </button>
+                          </form>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <div class="p-4 text-center text-muted">
+                <i class="bi bi-patch-check-fill fs-2 text-success d-block mb-2"></i>
+                <p class="mb-0 small">All registration applications have been verified!</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Activity Stream -->
+      <div class="col-lg-6">
+        <div class="fb-card h-100">
+          <div class="fb-card-header">
+            <h5 class="h6 fw-bold mb-0">Live Platform Activity Stream</h5>
+            <a href="{{ url_for('admin.logs') }}" class="small fw-semibold text-decoration-none">Full Audit Trail</a>
+          </div>
+          <div class="fb-card-body p-0">
+            {% if recent_activities %}
+              <ul class="list-group list-group-flush small">
+                {% for log in recent_activities %}
+                  <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-3">
+                    <div class="d-flex align-items-center gap-2">
+                      {% if 'REGISTER' in log.activity_type %}
+                        <i class="bi bi-person-plus text-primary"></i>
+                      {% elif 'DONATION' in log.activity_type %}
+                        <i class="bi bi-box-seam text-success"></i>
+                      {% elif 'RESERVATION' in log.activity_type %}
+                        <i class="bi bi-bookmark text-warning"></i>
+                      {% elif 'COLLECTION' in log.activity_type %}
+                        <i class="bi bi-truck text-info"></i>
+                      {% elif 'VERIFIED' in log.activity_type %}
+                        <i class="bi bi-shield-check text-success"></i>
+                      {% else %}
+                        <i class="bi bi-info-circle text-secondary"></i>
+                      {% endif %}
+                      <span class="text-truncate" style="max-width: 320px;">{{ log.description }}</span>
+                    </div>
+                    <span class="text-muted" style="font-size: 0.75rem;">{{ log.timestamp|timeago }}</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <div class="p-4 text-center text-muted">
+                <p class="mb-0 small">No recent activity logged.</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

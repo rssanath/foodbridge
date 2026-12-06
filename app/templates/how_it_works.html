@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}How It Works — FoodBridge Platform{% endblock %}
+
+{% block content %}
+<div class="container px-lg-5 py-5">
+  <div class="text-center max-w-xl mx-auto mb-5">
+    <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-bold text-uppercase">Workflow Blueprint</span>
+    <h1 class="display-6 fw-bold mt-2">How FoodBridge Connects Communities</h1>
+    <p class="text-muted">A clear, end-to-end look at how restaurants and NGOs collaborate seamlessly.</p>
+  </div>
+
+  <div class="row g-5">
+    <div class="col-lg-6">
+      <div class="fb-card p-4 border-start border-4 border-success h-100">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="badge bg-success rounded-pill px-3 py-2 fw-bold">FOR RESTAURANTS</span>
+          <span class="text-muted small">Kitchens, Hotels, Caterers</span>
+        </div>
+        <h3 class="h4 fw-bold">Step 1: Quick Surplus Listing</h3>
+        <p class="text-muted small">
+          At the close of lunch, dinner, or banquet service, kitchen managers log unserved food: number of plates/kg, preparation timestamp, allergen markers, and pickup window.
+        </p>
+
+        <h3 class="h4 fw-bold mt-4">Step 2: Review Reservations</h3>
+        <p class="text-muted small">
+          Verified NGOs nearby submit reservation requests. Restaurants review the organization profile and approve in one tap.
+        </p>
+
+        <h3 class="h4 fw-bold mt-4">Step 3: Secure Handover</h3>
+        <p class="text-muted small">
+          When the NGO representative arrives, check their Pickup OTP code, hand over the packed containers, and tap 'Confirm Collection'. Your impact dashboard updates instantly!
+        </p>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="fb-card p-4 border-start border-4 border-primary h-100">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="badge bg-primary rounded-pill px-3 py-2 fw-bold">FOR NGOS</span>
+          <span class="text-muted small">Shelters, Food Banks, Charities</span>
+        </div>
+        <h3 class="h4 fw-bold">Step 1: Discover & Filter</h3>
+        <p class="text-muted small">
+          Browse our smart matching feed. High urgency batches approaching their consumption deadlines are pinned to the top, highlighted with real-time countdown badges.
+        </p>
+
+        <h3 class="h4 fw-bold mt-4">Step 2: Reserve What You Need</h3>
+        <p class="text-muted small">
+          Request the full batch or partial quantities depending on your shelter's intake capacity for the night. Submit your intended pickup time.
+        </p>
+
+        <h3 class="h4 fw-bold mt-4">Step 3: Collect & Distribute</h3>
+        <p class="text-muted small">
+          Bring food-grade thermal containers to the restaurant address, present your generated OTP, receive the food, and distribute nutritious meals to those in need.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center mt-5">
+    <a href="{{ url_for('auth.register') }}" class="btn btn-fb-primary btn-lg px-5">Join the Network Today</a>
+  </div>
+</div>
+{% endblock %}

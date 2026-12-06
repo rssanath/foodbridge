@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}{{ donation.food_name }} — Surplus Food Details{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  {% include "ngo/sidebar.html" %}
+
+  <div class="dashboard-main">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">{{ donation.food_name }}</h1>
+        <p class="text-muted mb-0">Donation batch #{{ donation.id }} from {{ donation.restaurant.restaurant_name }}</p>
+      </div>
+      <a href="{{ url_for('ngo.browse') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Browse
+      </a>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="fb-card overflow-hidden mb-4">
+          <img src="{{ donation.image_url or 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80' }}" alt="{{ donation.food_name }}" class="w-100" style="height: 340px; object-fit: cover;">
+          
+          <div class="p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="{{ donation.urgency_badge_info.badge_class }} fs-6">
+                <i class="bi {{ donation.urgency_badge_info.icon }} me-1"></i>
+                {{ donation.urgency_badge_info.label }}
+              </span>
+              <span class="badge bg-light text-dark border fs-6">{{ donation.category }}</span>
+            </div>
+
+            <h4 class="fw-bold mb-3">Food & Kitchen Notes</h4>
+            <p class="text-secondary mb-4">{{ donation.description }}</p>
+
+            <div class="row g-3 p-3 bg-light rounded-3 border">
+              <div class="col-sm-6">
+                <div class="small text-muted fw-bold">PREPARATION TIME</div>
+                <div class="fw-semibold">{{ donation.preparation_time|datetimeformat }}</div>
+              </div>
+              <div class="col-sm-6">
+                <div class="small text-muted fw-bold">PICKUP DEADLINE</div>
+                <div class="fw-semibold text-danger">{{ donation.pickup_deadline|datetimeformat }} ({{ donation.time_remaining_str }})</div>
+              </div>
+              <div class="col-sm-6">
+                <div class="small text-muted fw-bold">CONSUME BEFORE</div>
+                <div class="fw-semibold">{{ donation.expiry_time|datetimeformat }}</div>
+              </div>
+              <div class="col-sm-6">
+                <div class="small text-muted fw-bold">STORAGE INSTRUCTIONS</div>
+                <div class="fw-semibold">{{ donation.storage_instructions }}</div>
+              </div>
+              <div class="col-12 border-top pt-2 mt-2">
+                <div class="small text-muted fw-bold">ALLERGENS</div>
+                <div class="fw-semibold text-warning-emphasis">
+                  <i class="bi bi-exclamation-circle me-1"></i>{{ donation.allergens or 'None reported' }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reservation Action Box -->
+      <div class="col-lg-5">
+        <div class="fb-card p-4 sticky-top" style="top: 90px;">
+          <h4 class="h5 fw-bold mb-3">Reserve This Food Donation</h4>
+
+          <div class="p-3 bg-success-subtle rounded-3 border border-success-subtle mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <small class="text-success-emphasis text-uppercase fw-bold">Available Quantity</small>
+                <div class="h3 fw-bold text-success mb-0">
+                  {{ donation.available_quantity }} <span class="fs-5">{{ donation.unit }}</span>
+                </div>
+              </div>
+              <span class="badge bg-success">Ready for pickup</span>
+            </div>
+          </div>
+
+          {% if existing_reservation %}
+            <div class="alert alert-info border-0 rounded-3 mb-4">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="bi bi-info-circle-fill text-info"></i>
+                <strong class="text-dark">Active Reservation #{{ existing_reservation.id }}</strong>
+              </div>
+              <p class="small mb-2">You already requested {{ existing_reservation.requested_quantity }} {{ donation.unit }} for this food batch.</p>
+              <a href="{{ url_for('ngo.reservations') }}" class="btn btn-sm btn-info text-white">View in My Reservations</a>
+            </div>
+          {% endif %}
+
+          {% if donation.available_quantity > 0 and donation.urgency_level != 'Expired' %}
+            <form method="POST" action="{{ url_for('ngo.reserve') }}">
+              <input type="hidden" name="donation_id" value="{{ donation.id }}">
+
+              <div class="mb-3">
+                <label class="form-label small fw-bold">Requested Quantity (in {{ donation.unit }}) <span class="text-danger">*</span></label>
+                <input type="number" step="0.5" min="1" max="{{ donation.available_quantity }}" name="requested_quantity" value="{{ donation.available_quantity }}" class="form-control form-control-lg fw-bold" required>
+                <div class="form-text">You can reserve all or part of this surplus batch.</div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label small fw-bold">Estimated Volunteer Arrival Time <span class="text-danger">*</span></label>
+                <input type="text" name="pickup_time" class="form-control" placeholder="e.g. In 45 minutes / Today at 6:30 PM" required>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label small fw-bold">Kitchen Volunteer Notes</label>
+                <textarea name="notes" rows="2" class="form-control" placeholder="e.g. Bringing insulated thermal carriers and 2 volunteers..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-fb-primary btn-lg w-100 py-3 fw-bold">
+                <i class="bi bi-bookmark-check-fill me-2"></i>Confirm Food Reservation
+              </button>
+            </form>
+          {% else %}
+            <div class="alert alert-secondary text-center">
+              <i class="bi bi-x-circle fs-3 d-block mb-2"></i>
+              <strong>Unavailable for Reservation</strong>
+              <p class="small mb-0">This batch has reached zero remaining quantity or passed its pickup window.</p>
+            </div>
+          {% endif %}
+
+          <div class="mt-4 pt-3 border-top">
+            <h6 class="small fw-bold text-uppercase text-muted mb-2">Pickup Location</h6>
+            <div class="fw-semibold text-dark">{{ donation.restaurant.restaurant_name }}</div>
+            <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>{{ donation.address }}</div>
+            <div class="small text-muted mt-1"><i class="bi bi-telephone me-1"></i>{{ donation.restaurant.user.phone }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

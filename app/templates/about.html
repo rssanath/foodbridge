@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}About Us — FoodBridge Platform{% endblock %}
+
+{% block content %}
+<div class="container px-lg-5 py-5">
+  <div class="row align-items-center g-5 mb-5">
+    <div class="col-lg-6">
+      <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-bold text-uppercase">Our Mission</span>
+      <h1 class="display-5 fw-bold mt-2 mb-3">Eliminating Commercial Food Waste, Feeding Hope</h1>
+      <p class="lead text-muted">
+        Over one-third of all food produced globally is wasted, while millions experience food insecurity every day. FoodBridge was born to close this gap by transforming surplus into nourishment.
+      </p>
+      <p class="text-secondary">
+        We provide a digital logistics pipeline engineered specifically for the time-sensitive reality of hot meals and fresh food. By digitizing matching, urgency ranking, and pickup verifications, we turn what used to be thrown away into warm meals delivered with dignity.
+      </p>
+    </div>
+    <div class="col-lg-6">
+      <div class="rounded-4 overflow-hidden shadow-lg">
+        <img src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1000&q=80" alt="Volunteers packing food relief bags" class="img-fluid">
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Values -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="fb-card p-4 h-100">
+        <div class="fs-2 text-success mb-3"><i class="bi bi-speedometer2"></i></div>
+        <h4 class="h5 fw-bold">Urgency-First Design</h4>
+        <p class="text-muted small">Surplus food has a strict shelf-life. Our technology prioritizes time remaining so good food reaches people before it degrades.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="fb-card p-4 h-100">
+        <div class="fs-2 text-warning mb-3"><i class="bi bi-shield-check"></i></div>
+        <h4 class="h5 fw-bold">Integrity & Safety</h4>
+        <p class="text-muted small">Every NGO is vetted with valid governmental registration, hygiene compliance, and temperature controls.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="fb-card p-4 h-100">
+        <div class="fs-2 text-primary mb-3"><i class="bi bi-graph-up-arrow"></i></div>
+        <h4 class="h5 fw-bold">Measurable Impact</h4>
+        <p class="text-muted small">Accredited environmental formulas convert every kilogram of rescued food into carbon offsets and water savings.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

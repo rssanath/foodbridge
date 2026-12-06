@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}My Food Reservations — FoodBridge{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  {% include "ngo/sidebar.html" %}
+
+  <div class="dashboard-main">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1">My Food Reservations</h1>
+        <p class="text-muted mb-0">Track requested batches, verify pickup codes, and manage active relief reserves.</p>
+      </div>
+      <div>
+        <a href="{{ url_for('ngo.browse') }}" class="btn btn-fb-primary">
+          <i class="bi bi-search me-1"></i>Find More Surplus
+        </a>
+      </div>
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a href="{{ url_for('ngo.reservations', status='All') }}" class="btn btn-sm {{ 'btn-dark' if status_filter == 'All' else 'btn-outline-secondary' }} rounded-pill px-3">
+        All
+      </a>
+      <a href="{{ url_for('ngo.reservations', status='Pending') }}" class="btn btn-sm {{ 'btn-warning text-dark' if status_filter == 'Pending' else 'btn-outline-warning' }} rounded-pill px-3">
+        Pending Kitchen Approval
+      </a>
+      <a href="{{ url_for('ngo.reservations', status='Approved') }}" class="btn btn-sm {{ 'btn-success' if status_filter == 'Approved' else 'btn-outline-success' }} rounded-pill px-3">
+        Approved (Ready for Pickup)
+      </a>
+      <a href="{{ url_for('ngo.reservations', status='Collected') }}" class="btn btn-sm {{ 'btn-primary' if status_filter == 'Collected' else 'btn-outline-primary' }} rounded-pill px-3">
+        Collected
+      </a>
+      <a href="{{ url_for('ngo.reservations', status='Cancelled') }}" class="btn btn-sm {{ 'btn-secondary' if status_filter == 'Cancelled' else 'btn-outline-secondary' }} rounded-pill px-3">
+        Cancelled
+      </a>
+    </div>
+
+    <!-- Reservations Table -->
+    <div class="fb-card">
+      <div class="fb-card-body p-0">
+        {% if reservations %}
+          <div class="table-responsive">
+            <table class="fb-table">
+              <thead>
+                <tr>
+                  <th>Reservation #</th>
+                  <th>Food Batch</th>
+                  <th>Restaurant & Location</th>
+                  <th>Quantity</th>
+                  <th>Pickup Slot</th>
+                  <th>Status & OTP</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for res in reservations %}
+                  <tr>
+                    <td><strong>#{{ res.id }}</strong></td>
+                    <td>
+                      <div class="fw-bold">{{ res.donation.food_name }}</div>
+                      <small class="text-muted"><i class="bi bi-tag me-1"></i>{{ res.donation.category }}</small>
+                    </td>
+                    <td>
+                      <div class="fw-bold">{{ res.donation.restaurant.restaurant_name }}</div>
+                      <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ res.donation.address }}</small>
+                      <div class="small text-muted"><i class="bi bi-telephone me-1"></i>{{ res.donation.restaurant.user.phone }}</div>
+                    </td>
+                    <td>
+                      <span class="badge bg-light text-dark border fs-6">
+                        {{ res.requested_quantity }} {{ res.donation.unit }}
+                      </span>
+                    </td>
+                    <td>
+                      <div><i class="bi bi-clock text-warning me-1"></i>{{ res.pickup_time }}</div>
+                      <small class="text-muted">Deadline: {{ res.donation.pickup_deadline|datetimeformat }}</small>
+                    </td>
+                    <td>
+                      {% if res.status == 'Pending' %}
+                        <span class="badge bg-warning-subtle text-warning border border-warning">Pending Approval</span>
+                      {% elif res.status == 'Approved' %}
+                        <span class="badge bg-success-subtle text-success border border-success mb-1">Approved for Pickup</span>
+                        <div class="p-2 bg-success bg-opacity-10 rounded border border-success border-opacity-25 mt-1">
+                          <small class="d-block text-muted" style="font-size: 0.7rem;">SHOW THIS CODE AT HANDOVER:</small>
+                          <span class="h6 fw-bold font-monospace text-success mb-0">{{ res.pickup_otp }}</span>
+                        </div>
+                      {% elif res.status == 'Collected' %}
+                        <span class="badge bg-primary-subtle text-primary border border-primary">
+                          <i class="bi bi-check-all me-1"></i>Collected
+                        </span>
+                      {% elif res.status == 'Rejected' %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger">Rejected</span>
+                        {% if res.rejection_reason %}
+                          <small class="d-block text-muted">{{ res.rejection_reason }}</small>
+                        {% endif %}
+                      {% elif res.status == 'Cancelled' %}
+                        <span class="badge bg-secondary-subtle text-secondary border">Cancelled</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end">
+                      {% if res.status == 'Approved' %}
+                        <a href="{{ url_for('ngo.collections') }}" class="btn btn-sm btn-fb-primary">
+                          <i class="bi bi-truck me-1"></i>Track Collection
+                        </a>
+                      {% elif res.status == 'Pending' %}
+                        <form method="POST" action="{{ url_for('ngo.cancel_reservation', id=res.id) }}" class="d-inline">
+                          <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Cancel this reservation? Quantity will be restored to other NGOs.');">
+                            <i class="bi bi-x-circle me-1"></i>Cancel Request
+                          </button>
+                        </form>
+                      {% else %}
+                        <span class="text-muted small">No action</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="bi bi-calendar-x"></i>
+            <h5>No Reservations Found</h5>
+            <p>You have not made any food reservations matching this status filter.</p>
+            <a href="{{ url_for('ngo.browse') }}" class="btn btn-fb-primary">Explore Available Donations</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

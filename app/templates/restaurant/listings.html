@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}My Surplus Listings — FoodBridge{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  {% include "restaurant/sidebar.html" %}
+
+  <div class="dashboard-main">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1">My Food Listings</h1>
+        <p class="text-muted mb-0">Track active surplus batches, monitor reservation progress, and adjust listings.</p>
+      </div>
+      <div>
+        <a href="{{ url_for('restaurant.add_donation') }}" class="btn btn-fb-primary">
+          <i class="bi bi-plus-lg me-1"></i>Add New Donation
+        </a>
+      </div>
+    </div>
+
+    <!-- Status Filter Navigation -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a href="{{ url_for('restaurant.listings', status='All') }}" class="btn btn-sm {{ 'btn-dark' if status_filter == 'All' else 'btn-outline-secondary' }} rounded-pill px-3">
+        All Listings
+      </a>
+      <a href="{{ url_for('restaurant.listings', status='Available') }}" class="btn btn-sm {{ 'btn-success' if status_filter == 'Available' else 'btn-outline-success' }} rounded-pill px-3">
+        Available
+      </a>
+      <a href="{{ url_for('restaurant.listings', status='Partially Reserved') }}" class="btn btn-sm {{ 'btn-info text-white' if status_filter == 'Partially Reserved' else 'btn-outline-info' }} rounded-pill px-3">
+        Partially Reserved
+      </a>
+      <a href="{{ url_for('restaurant.listings', status='Fully Reserved') }}" class="btn btn-sm {{ 'btn-warning text-dark' if status_filter == 'Fully Reserved' else 'btn-outline-warning' }} rounded-pill px-3">
+        Fully Reserved
+      </a>
+      <a href="{{ url_for('restaurant.listings', status='Collected') }}" class="btn btn-sm {{ 'btn-primary' if status_filter == 'Collected' else 'btn-outline-primary' }} rounded-pill px-3">
+        Collected
+      </a>
+      <a href="{{ url_for('restaurant.listings', status='Cancelled') }}" class="btn btn-sm {{ 'btn-secondary' if status_filter == 'Cancelled' else 'btn-outline-secondary' }} rounded-pill px-3">
+        Cancelled
+      </a>
+    </div>
+
+    <!-- Listings Table / Cards -->
+    <div class="fb-card">
+      <div class="fb-card-body p-0">
+        {% if donations %}
+          <div class="table-responsive">
+            <table class="fb-table">
+              <thead>
+                <tr>
+                  <th>Food Item</th>
+                  <th>Category & Diet</th>
+                  <th>Quantity Status</th>
+                  <th>Pickup Deadline</th>
+                  <th>Status</th>
+                  <th>Reservations</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for don in donations %}
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-3">
+                        <img src="{{ don.image_url or 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80' }}" alt="{{ don.food_name }}" class="rounded-3" style="width: 48px; height: 48px; object-fit: cover;">
+                        <div>
+                          <div class="fw-bold text-dark">{{ don.food_name }}</div>
+                          <small class="text-muted">Posted {{ don.created_at|timeago }}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="badge bg-light text-dark border me-1">{{ don.category }}</span>
+                      {% if don.food_type == 'Vegetarian' %}
+                        <span class="badge bg-success-subtle text-success">Veg</span>
+                      {% elif don.food_type == 'Vegan' %}
+                        <span class="badge bg-success-subtle text-success">Vegan</span>
+                      {% else %}
+                        <span class="badge bg-danger-subtle text-danger">Non-Veg</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <div>
+                        <strong>{{ don.available_quantity }}</strong> / {{ don.quantity }} {{ don.unit }}
+                      </div>
+                      <div class="progress mt-1" style="height: 5px; width: 100px;">
+                        {% set pct = ((don.quantity - don.available_quantity) / don.quantity * 100) if don.quantity > 0 else 0 %}
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: {{ pct }}%"></div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="fw-semibold">{{ don.pickup_deadline|datetimeformat }}</div>
+                      <span class="{{ don.urgency_badge_info.badge_class }} py-0 px-2 mt-1" style="font-size: 0.725rem;">
+                        {{ don.urgency_badge_info.label }}
+                      </span>
+                    </td>
+                    <td>
+                      {% if don.status == 'Available' %}
+                        <span class="badge bg-success-subtle text-success border border-success">Available</span>
+                      {% elif don.status == 'Partially Reserved' %}
+                        <span class="badge bg-info-subtle text-info border border-info">Partially Reserved</span>
+                      {% elif don.status == 'Fully Reserved' %}
+                        <span class="badge bg-warning-subtle text-warning border border-warning">Fully Reserved</span>
+                      {% elif don.status == 'Collected' %}
+                        <span class="badge bg-primary-subtle text-primary border border-primary">Collected</span>
+                      {% elif don.status == 'Cancelled' %}
+                        <span class="badge bg-secondary-subtle text-secondary border">Cancelled</span>
+                      {% else %}
+                        <span class="badge bg-dark">{{ don.status }}</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% set res_count = don.reservations.count() %}
+                      <a href="{{ url_for('restaurant.reservations') }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-people me-1"></i>{{ res_count }}
+                      </a>
+                    </td>
+                    <td class="text-end">
+                      <div class="dropdown">
+                        <button class="btn btn-sm btn-light border dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                          Manage
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                          {% if don.status not in ['Collected', 'Cancelled'] %}
+                            <li>
+                              <a class="dropdown-item" href="{{ url_for('restaurant.edit_donation', id=don.id) }}">
+                                <i class="bi bi-pencil me-2 text-primary"></i>Edit Listing
+                              </a>
+                            </li>
+                            <li>
+                              <form method="POST" action="{{ url_for('restaurant.cancel_donation', id=don.id) }}">
+                                <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Are you sure you want to cancel this listing?');">
+                                  <i class="bi bi-x-circle me-2"></i>Cancel Listing
+                                </button>
+                              </form>
+                            </li>
+                          {% else %}
+                            <li><span class="dropdown-item-text text-muted small">No actions available</span></li>
+                          {% endif %}
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h5>No Listings in this category</h5>
+            <p>You do not have any surplus food listings under the "{{ status_filter }}" filter.</p>
+            <a href="{{ url_for('restaurant.add_donation') }}" class="btn btn-fb-primary">Add Food Listing</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

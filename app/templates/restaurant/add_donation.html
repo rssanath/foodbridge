@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Add Food Donation — FoodBridge{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  {% include "restaurant/sidebar.html" %}
+
+  <div class="dashboard-main">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Create Surplus Food Donation</h1>
+        <p class="text-muted mb-0">List surplus meals or kitchen batches for nearby verified non-profits.</p>
+      </div>
+      <a href="{{ url_for('restaurant.listings') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Listings
+      </a>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <div class="fb-card p-4 p-md-5">
+          <form method="POST" action="{{ url_for('restaurant.add_donation') }}" enctype="multipart/form-data">
+            <!-- Basic Details -->
+            <h5 class="fw-bold border-bottom pb-2 mb-3 text-dark">
+              <i class="bi bi-info-circle me-2 text-success"></i>Surplus Food Description
+            </h5>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-8">
+                <label class="form-label small fw-bold">Food Item / Dish Name <span class="text-danger">*</span></label>
+                <input type="text" name="food_name" class="form-control" placeholder="e.g. Steamed Rice & Vegetable Curry, Artisan Sourdough Loaves" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Food Category <span class="text-danger">*</span></label>
+                <select name="category" class="form-select" required>
+                  <option value="Cooked Meals" selected>Cooked Meals</option>
+                  <option value="Bakery & Bread">Bakery & Bread</option>
+                  <option value="Packaged Goods">Packaged Goods</option>
+                  <option value="Produce & Veggies">Produce & Veggies</option>
+                  <option value="Dairy & Eggs">Dairy & Eggs</option>
+                  <option value="Beverages">Beverages</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-bold">Detailed Description <span class="text-danger">*</span></label>
+                <textarea name="description" rows="3" class="form-control" placeholder="Describe the food preparation, ingredients, temperature status, and how it is packed (e.g. foil trays, food-grade containers)..." required></textarea>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Total Quantity <span class="text-danger">*</span></label>
+                <input type="number" step="0.5" min="1" name="quantity" class="form-control" placeholder="e.g. 50" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Quantity Unit <span class="text-danger">*</span></label>
+                <select name="unit" class="form-select" required>
+                  <option value="plates" selected>Plates / Portions</option>
+                  <option value="servings">Servings</option>
+                  <option value="kg">Kilograms (kg)</option>
+                  <option value="boxes">Boxes / Trays</option>
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Dietary Classification <span class="text-danger">*</span></label>
+                <select name="food_type" class="form-select" required>
+                  <option value="Vegetarian" selected>🌱 Vegetarian</option>
+                  <option value="Vegan">🌿 Vegan</option>
+                  <option value="Non-Vegetarian">🍗 Non-Vegetarian</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Timing & Urgent Deadlines -->
+            <h5 class="fw-bold border-bottom pb-2 mb-3 text-dark">
+              <i class="bi bi-clock-history me-2 text-warning"></i>Safety Windows & Deadlines
+            </h5>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Prepared / Cooked Time</label>
+                <input type="datetime-local" name="preparation_time" value="{{ now_iso }}" class="form-control" required>
+                <div class="form-text">When this batch was cooked/baked.</div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold text-danger">Pickup Deadline <span class="text-danger">*</span></label>
+                <input type="datetime-local" name="pickup_deadline" value="{{ default_deadline_iso }}" class="form-control border-danger" required>
+                <div class="form-text">Final cutoff for NGO volunteer arrival.</div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Consume Before Deadline</label>
+                <input type="datetime-local" name="expiry_time" value="{{ default_expiry_iso }}" class="form-control" required>
+                <div class="form-text">Safe edible consumption limit.</div>
+              </div>
+            </div>
+
+            <!-- Logistics & Allergens -->
+            <h5 class="fw-bold border-bottom pb-2 mb-3 text-dark">
+              <i class="bi bi-geo-alt me-2 text-primary"></i>Pickup Logistics & Health Safety
+            </h5>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-8">
+                <label class="form-label small fw-bold">Pickup Address</label>
+                <input type="text" name="address" value="{{ restaurant.address }}" class="form-control" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Storage / Handling Requirement</label>
+                <select name="storage_instructions" class="form-select">
+                  <option value="Room Temperature" selected>Room Temperature</option>
+                  <option value="Refrigerated (Keep Chilled)">Refrigerated (Keep Chilled)</option>
+                  <option value="Hot / Keep Warm">Hot / Keep Warm</option>
+                  <option value="Frozen">Frozen</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Allergens Present</label>
+                <input type="text" name="allergens" class="form-control" placeholder="e.g. Gluten, Dairy, Tree Nuts, or None" value="None">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Food Photo (Upload or Automatic Preset)</label>
+                <input type="file" name="food_image" class="form-control" accept="image/*">
+                <div class="form-text">Leave blank to use our professional preset photo for this food category.</div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-3 pt-3 border-top">
+              <a href="{{ url_for('restaurant.listings') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+              <button type="submit" class="btn btn-fb-primary btn-lg px-5">
+                <i class="bi bi-cloud-arrow-up-fill me-1"></i>Publish Food Donation
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

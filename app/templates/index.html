@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+
+{% block title %}FoodBridge — Smart Surplus Food Redistribution Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container px-lg-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="hero-pill">
+          <i class="bi bi-shield-check text-success"></i>
+          <span>Zero Food Waste Initiative</span>
+        </div>
+        <h1 class="hero-title">
+          Good Food Should <span>Never Go to Waste</span>
+        </h1>
+        <p class="hero-subtitle">
+          Connect surplus food from commercial kitchens and restaurants with verified non-profits that need it. FoodBridge makes food donation simple, fast, and remarkably impactful.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{{ url_for('auth.register', role='restaurant') }}" class="btn btn-fb-primary btn-lg px-4 py-3">
+            <i class="bi bi-box-arrow-up-right me-2"></i>Donate Surplus Food
+          </a>
+          <a href="{{ url_for('main.public_donations') }}" class="btn btn-fb-secondary btn-lg px-4 py-3">
+            <i class="bi bi-search-heart me-2"></i>Find Food Donations
+          </a>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 pt-2">
+          <div class="d-flex -space-x-2">
+            <span class="badge rounded-pill bg-success-subtle text-success border px-3 py-2 fw-semibold">
+              <i class="bi bi-check2-circle me-1"></i> 100% Verified Non-Profits
+            </span>
+            <span class="badge rounded-pill bg-warning-subtle text-warning border px-3 py-2 fw-semibold ms-2">
+              <i class="bi bi-lightning-charge me-1"></i> Real-time Urgency Matching
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="position-relative">
+          <div class="card border-0 shadow-lg overflow-hidden rounded-4">
+            <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1200&q=80" alt="Food redistribution volunteer delivering fresh meals" class="img-fluid" style="height: 420px; object-fit: cover;">
+            <div class="position-absolute bottom-0 start-0 end-0 p-4" style="background: linear-gradient(to top, rgba(15, 45, 41, 0.95), transparent);">
+              <div class="d-flex align-items-center justify-content-between text-white">
+                <div>
+                  <h5 class="text-white mb-1 fw-bold">Daily Fresh Surplus Redistribution</h5>
+                  <p class="mb-0 small text-white-50"><i class="bi bi-geo-alt-fill text-warning me-1"></i>Active pickup hubs in metropolitan areas</p>
+                </div>
+                <span class="badge bg-success px-3 py-2 rounded-pill"><i class="bi bi-broadcast me-1"></i>Live Network</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Impact Statistics Section -->
+<section class="py-5 bg-white border-bottom border-top">
+  <div class="container px-lg-5">
+    <div class="row text-center mb-4">
+      <div class="col-12">
+        <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-bold text-uppercase">Demonstrated Impact</span>
+        <h2 class="h3 fw-bold mt-2">Every Portion Counted, Every Meal Rescued</h2>
+        <p class="text-muted small">Real-time aggregated metrics computed from verified platform pickups</p>
+      </div>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon forest">
+            <i class="bi bi-egg-fried"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ "{:,}".format(impact.total_meals_rescued) }}</div>
+            <div class="stat-label">Meals Rescued</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon green">
+            <i class="bi bi-box-seam"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ impact.total_donations_count }}</div>
+            <div class="stat-label">Food Listings Posted</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon yellow">
+            <i class="bi bi-shop"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ impact.total_restaurants }}</div>
+            <div class="stat-label">Partner Restaurants</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon orange">
+            <i class="bi bi-heart-fill"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ impact.total_ngos }}</div>
+            <div class="stat-label">Verified NGOs Connected</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Secondary Eco Footprint Stats -->
+    <div class="row g-3 mt-3">
+      <div class="col-md-6">
+        <div class="p-3 rounded-3 bg-light d-flex align-items-center justify-content-between border">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-success-subtle p-2 text-success fs-4">
+              <i class="bi bi-cloud-slash"></i>
+            </div>
+            <div>
+              <div class="fw-bold text-dark">{{ impact.co2_saved_kg }} kg CO₂e Prevented</div>
+              <small class="text-muted">Landfill greenhouse emission prevention</small>
+            </div>
+          </div>
+          <span class="badge bg-success">Eco Gain</span>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="p-3 rounded-3 bg-light d-flex align-items-center justify-content-between border">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-primary-subtle p-2 text-primary fs-4">
+              <i class="bi bi-droplet-half"></i>
+            </div>
+            <div>
+              <div class="fw-bold text-dark">{{ "{:,}".format(impact.water_saved_liters) }} Liters Water Conserved</div>
+              <small class="text-muted">Agricultural water footprint preserved</small>
+            </div>
+          </div>
+          <span class="badge bg-primary">Eco Gain</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5" style="background-color: var(--fb-bg-warm);">
+  <div class="container px-lg-5 py-4">
+    <div class="text-center max-w-xl mx-auto mb-5">
+      <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-bold text-uppercase">Simple 3-Step Process</span>
+      <h2 class="display-6 fw-bold mt-2">How FoodBridge Works</h2>
+      <p class="text-muted">From surplus kitchen pots to warm, dignified community plates in three frictionless steps.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="fb-card h-100 p-4 text-center">
+          <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px; font-size: 1.8rem;">
+            <i class="bi bi-card-checklist"></i>
+          </div>
+          <h4 class="h5 fw-bold mb-2">1. Restaurants List Surplus</h4>
+          <p class="text-muted small">
+            Commercial kitchens quickly log leftover freshly cooked dishes, bakery items, or produce with deadlines and pickup windows.
+          </p>
+          <div class="mt-auto pt-2">
+            <span class="badge bg-light text-dark border"><i class="bi bi-clock me-1"></i> Takes 60 seconds</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="fb-card h-100 p-4 text-center">
+          <div class="rounded-circle bg-warning-subtle text-warning d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px; font-size: 1.8rem;">
+            <i class="bi bi-cpu"></i>
+          </div>
+          <h4 class="h5 fw-bold mb-2">2. Smart Matching & Reserving</h4>
+          <p class="text-muted small">
+            Our urgency engine prioritizes expiring food and matches nearby verified NGOs based on distance, capacity, and meal requirements.
+          </p>
+          <div class="mt-auto pt-2">
+            <span class="badge bg-light text-dark border"><i class="bi bi-lightning me-1"></i> Instant notification</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="fb-card h-100 p-4 text-center">
+          <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px; font-size: 1.8rem;">
+            <i class="bi bi-truck"></i>
+          </div>
+          <h4 class="h5 fw-bold mb-2">3. Pickup & Verification</h4>
+          <p class="text-muted small">
+            NGO volunteers arrive during the pickup window, verify the hand-off via secure code, and serve nourishing meals immediately.
+          </p>
+          <div class="mt-auto pt-2">
+            <span class="badge bg-light text-dark border"><i class="bi bi-shield-lock me-1"></i> Verified Handover</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Available Donations Live Preview -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container px-lg-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+      <div>
+        <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill fw-bold text-uppercase">
+          <i class="bi bi-fire me-1"></i> Active Surplus Right Now
+        </span>
+        <h2 class="h3 fw-bold mt-2">Available Food Donations</h2>
+        <p class="text-muted mb-0">High-urgency food items needing immediate pickup rescue.</p>
+      </div>
+      <div class="mt-3 mt-md-0">
+        <a href="{{ url_for('main.public_donations') }}" class="btn btn-fb-outline">
+          Explore All Donations <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% for don in preview_donations %}
+        <div class="col-lg-4 col-md-6">
+          <div class="donation-card">
+            <div class="donation-img-wrapper">
+              <img src="{{ don.image_url or 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80' }}" alt="{{ don.food_name }}">
+              <div class="donation-urgency-tag">
+                <span class="{{ don.urgency_badge_info.badge_class }}">
+                  <i class="bi {{ don.urgency_badge_info.icon }}"></i>
+                  {{ don.urgency_badge_info.label }}
+                </span>
+              </div>
+              <div class="donation-type-tag">
+                {% if don.food_type == 'Vegetarian' %}
+                  <span class="text-success"><i class="bi bi-circle-fill fs-6 me-1"></i>Veg</span>
+                {% elif don.food_type == 'Vegan' %}
+                  <span class="text-success"><i class="bi bi-flower1 me-1"></i>Vegan</span>
+                {% else %}
+                  <span class="text-danger"><i class="bi bi-caret-up-square-fill me-1"></i>Non-Veg</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="donation-card-body">
+              <h5 class="donation-title text-truncate">{{ don.food_name }}</h5>
+              <div class="donation-restaurant">
+                <i class="bi bi-shop text-primary"></i>
+                <span class="text-truncate">{{ don.restaurant.restaurant_name }}</span>
+              </div>
+
+              <p class="small text-muted mb-3 text-truncate-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4rem;">
+                {{ don.description }}
+              </p>
+
+              <div class="donation-meta-grid">
+                <div class="donation-meta-item">
+                  <i class="bi bi-box-seam"></i>
+                  <span><strong>{{ don.available_quantity }}</strong> {{ don.unit }} left</span>
+                </div>
+                <div class="donation-meta-item">
+                  <i class="bi bi-clock"></i>
+                  <span>{{ don.time_remaining_str }}</span>
+                </div>
+                <div class="donation-meta-item" style="grid-column: span 2;">
+                  <i class="bi bi-geo-alt"></i>
+                  <span class="text-truncate">{{ don.address }}</span>
+                </div>
+              </div>
+
+              <div class="mt-auto pt-2">
+                {% if current_user and current_user.is_ngo %}
+                  <a href="{{ url_for('ngo.donation_detail', id=don.id) }}" class="btn btn-fb-primary w-100">
+                    <i class="bi bi-bookmark-check me-1"></i>Reserve Donation
+                  </a>
+                {% else %}
+                  <a href="{{ url_for('main.public_donations') }}" class="btn btn-outline-secondary w-100">
+                    View Details & Reserve
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="col-12">
+          <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h5>No Pending Donations at this moment</h5>
+            <p>All surplus donations have been successfully rescued! Check back shortly or list new donations.</p>
+            <a href="{{ url_for('auth.register', role='restaurant') }}" class="btn btn-fb-primary">Post Surplus Food</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5" style="background-color: var(--fb-bg-warm);">
+  <div class="container px-lg-5 py-4">
+    <div class="text-center max-w-xl mx-auto mb-5">
+      <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-bold text-uppercase">Platform Capabilities</span>
+      <h2 class="display-6 fw-bold mt-2">Built for Speed, Trust, and Accountability</h2>
+      <p class="text-muted">A dedicated technical infrastructure engineered to address the critical logistical friction in food rescue.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="fb-card h-100 p-4">
+          <div class="rounded-3 p-3 bg-danger-subtle text-danger d-inline-block mb-3 fs-3">
+            <i class="bi bi-lightning-charge-fill"></i>
+          </div>
+          <h4 class="h5 fw-bold">Smart Urgency Engine</h4>
+          <p class="text-muted small">
+            Intelligent scoring algorithm prioritizes perishables with approaching consumption deadlines to prevent spoilage before collection.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="fb-card h-100 p-4">
+          <div class="rounded-3 p-3 bg-success-subtle text-success d-inline-block mb-3 fs-3">
+            <i class="bi bi-patch-check-fill"></i>
+          </div>
+          <h4 class="h5 fw-bold">Verified NGOs & Safety</h4>
+          <p class="text-muted small">
+            Every participating charitable entity must undergo administrative verification with valid NGO registration credentials and storage audit.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="fb-card h-100 p-4">
+          <div class="rounded-3 p-3 bg-warning-subtle text-warning d-inline-block mb-3 fs-3">
+            <i class="bi bi-pin-map-fill"></i>
+          </div>
+          <h4 class="h5 fw-bold">Real-time Location Proximity</h4>
+          <p class="text-muted small">
+            Filter donations by local neighborhood zones to minimize travel time, preserve food temperature, and cut transportation emissions.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="fb-card h-100 p-4">
+          <div class="rounded-3 p-3 bg-primary-subtle text-primary d-inline-block mb-3 fs-3">
+            <i class="bi bi-qr-code-scan"></i>
+          </div>
+          <h4 class="h5 fw-bold">Secure Collection Handover</h4>
+          <p class="text-muted small">
+            End-to-end collection lifecycle with pickup codes, status timelines, and mutual sign-offs ensuring zero misplaced food batches.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="fb-card h-100 p-4">
+          <div class="rounded-3 p-3 bg-info-subtle text-info d-inline-block mb-3 fs-3">
+            <i class="bi bi-pie-chart-fill"></i>
+          </div>
+          <h4 class="h5 fw-bold">ESG & Impact Reporting</h4>
+          <p class="text-muted small">
+            Automated environmental calculations (kg food diverted, carbon offsets, water savings) to power corporate social sustainability reports.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="fb-card h-100 p-4">
+          <div class="rounded-3 p-3 bg-secondary-subtle text-secondary d-inline-block mb-3 fs-3">
+            <i class="bi bi-sliders"></i>
+          </div>
+          <h4 class="h5 fw-bold">Partial Reservation System</h4>
+          <p class="text-muted small">
+            NGOs can claim exactly what their community shelters need without leaving large surplus batches unused or monopolized.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action Section -->
+<section class="py-5" style="background: linear-gradient(135deg, var(--fb-primary), #0f2d29); color: white;">
+  <div class="container px-lg-5 py-4 text-center">
+    <div class="max-w-2xl mx-auto">
+      <span class="badge bg-light text-dark px-3 py-1 rounded-pill fw-bold text-uppercase mb-3">Join The Movement</span>
+      <h2 class="display-6 fw-bold text-white mb-3">Ready to Bridge Surplus to Sustenance?</h2>
+      <p class="lead text-white-50 mb-4">
+        Whether you are a chef looking to eliminate end-of-day waste or a non-profit organizer nourishing families, FoodBridge is ready for you.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a href="{{ url_for('auth.register', role='restaurant') }}" class="btn btn-warning btn-lg px-4 py-3 fw-bold text-dark">
+          <i class="bi bi-shop me-2"></i>Register as Restaurant
+        </a>
+        <a href="{{ url_for('auth.register', role='ngo') }}" class="btn btn-outline-light btn-lg px-4 py-3 fw-bold">
+          <i class="bi bi-building me-2"></i>Register as NGO Partner
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

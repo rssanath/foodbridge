@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Sustainability Analytics — FoodBridge Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  {% include "admin/sidebar.html" %}
+
+  <div class="dashboard-main">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Reports & Platform Analytics</h1>
+        <p class="text-muted mb-0">System performance, waste mitigation metrics, and partner participation leaderboards.</p>
+      </div>
+      <div>
+        <button class="btn btn-outline-secondary" onclick="window.print()">
+          <i class="bi bi-printer me-1"></i>Export / Print PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Key Aggregates -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon forest">
+            <i class="bi bi-heart-pulse-fill"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ "{:,}".format(impact.total_meals_rescued) }}</div>
+            <div class="stat-label">Meals Provided</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon green">
+            <i class="bi bi-box-seam"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ impact.total_kg_rescued }} kg</div>
+            <div class="stat-label">Food Waste Diverted</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon orange">
+            <i class="bi bi-cloud-slash"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ impact.co2_saved_kg }} kg</div>
+            <div class="stat-label">CO₂e Averted</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon blue">
+            <i class="bi bi-droplet-half"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ "{:,}".format(impact.water_saved_liters) }} L</div>
+            <div class="stat-label">Water Conserved</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-8">
+        <div class="fb-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="h6 fw-bold mb-0">Monthly Rescued Meals & Donation Listings Trend</h5>
+            <span class="badge bg-light text-dark border">Last 6 Months</span>
+          </div>
+          <canvas id="monthlyTrendChart" height="260"></canvas>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="fb-card p-4 h-100">
+          <h5 class="h6 fw-bold mb-3">Surplus by Category</h5>
+          <canvas id="categoryDonutChart" height="260"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaderboards Row -->
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="fb-card h-100">
+          <div class="fb-card-header">
+            <h5 class="h6 fw-bold mb-0">Top Contributing Kitchens</h5>
+            <span class="badge bg-success-subtle text-success">Hunger Heroes</span>
+          </div>
+          <div class="fb-card-body p-0">
+            <div class="table-responsive">
+              <table class="fb-table">
+                <thead>
+                  <tr>
+                    <th>Restaurant</th>
+                    <th>Area</th>
+                    <th>Listings</th>
+                    <th>Meals Rescued</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in restaurant_leaderboard %}
+                    <tr>
+                      <td class="fw-bold">{{ r.name }}</td>
+                      <td><small class="text-muted">{{ r.location }}</small></td>
+                      <td>{{ r.donations }}</td>
+                      <td><span class="badge bg-success-subtle text-success fw-bold">{{ r.meals }}</span></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="fb-card h-100">
+          <div class="fb-card-header">
+            <h5 class="h6 fw-bold mb-0">Top Recipient Non-Profits</h5>
+            <span class="badge bg-primary-subtle text-primary">Distribution Partners</span>
+          </div>
+          <div class="fb-card-body p-0">
+            <div class="table-responsive">
+              <table class="fb-table">
+                <thead>
+                  <tr>
+                    <th>Organization</th>
+                    <th>District</th>
+                    <th>Pickups</th>
+                    <th>Meals Distributed</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for n in ngo_leaderboard %}
+                    <tr>
+                      <td class="fw-bold">{{ n.name }}</td>
+                      <td><small class="text-muted">{{ n.location }}</small></td>
+                      <td>{{ n.collections }}</td>
+                      <td><span class="badge bg-primary-subtle text-primary fw-bold">{{ n.meals }}</span></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Trend Line Chart
+    const trendCtx = document.getElementById('monthlyTrendChart');
+    if (trendCtx) {
+      new Chart(trendCtx, {
+        type: 'line',
+        data: {
+          labels: {{ impact.month_labels | tojson }},
+          datasets: [
+            {
+              label: 'Meals Rescued',
+              data: {{ impact.rescued_by_month | tojson }},
+              borderColor: '#16423c',
+              backgroundColor: 'rgba(22, 66, 60, 0.1)',
+              fill: true,
+              tension: 0.3,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Donation Batches',
+              data: {{ impact.donations_by_month | tojson }},
+              borderColor: '#ea580c',
+              backgroundColor: 'transparent',
+              borderDash: [5, 5],
+              tension: 0.3,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              type: 'linear',
+              display: true,
+              position: 'left',
+              title: { display: true, text: 'Meals Rescued' }
+            },
+            y1: {
+              type: 'linear',
+              display: true,
+              position: 'right',
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'Batches Posted' }
+            }
+          }
+        }
+      });
+    }
+
+    // Category Donut Chart
+    const catCtx = document.getElementById('categoryDonutChart');
+    if (catCtx) {
+      const categories = {{ impact.category_counts.keys() | list | tojson }};
+      const counts = {{ impact.category_counts.values() | list | tojson }};
+
+      new Chart(catCtx, {
+        type: 'doughnut',
+        data: {
+          labels: categories,
+          datasets: [{
+            data: counts,
+            backgroundColor: [
+              '#16423c', '#2d6a4f', '#52b788', '#f59e0b', '#ea580c', '#3b82f6'
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: 'bottom' }
+          }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

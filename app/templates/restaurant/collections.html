@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Collection & Handover Tracking — FoodBridge{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  {% include "restaurant/sidebar.html" %}
+
+  <div class="dashboard-main">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Collection & Handover Tracking</h1>
+        <p class="text-muted mb-0">Verify volunteer arrivals, complete food handovers with OTP confirmation, and review completed relief pickups.</p>
+      </div>
+    </div>
+
+    <!-- Active Pickups Pending Physical Handover -->
+    <div class="fb-card mb-5">
+      <div class="fb-card-header bg-light">
+        <h5 class="h6 fw-bold mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-box-seam text-warning"></i>
+          <span>Approved Reservations Ready for Pickup Handover</span>
+          <span class="badge bg-warning text-dark">{{ ready_for_pickup|length }}</span>
+        </h5>
+      </div>
+      <div class="fb-card-body p-0">
+        {% if ready_for_pickup %}
+          <div class="table-responsive">
+            <table class="fb-table">
+              <thead>
+                <tr>
+                  <th>Reservation</th>
+                  <th>NGO Partner</th>
+                  <th>Food Batch</th>
+                  <th>Quantity</th>
+                  <th>Pickup OTP</th>
+                  <th class="text-end">Handover Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for res in ready_for_pickup %}
+                  <tr>
+                    <td><strong>#{{ res.id }}</strong></td>
+                    <td>
+                      <div class="fw-bold">{{ res.ngo.ngo_name }}</div>
+                      <small class="text-muted"><i class="bi bi-person me-1"></i>Contact: {{ res.ngo.contact_person }} ({{ res.ngo.user.phone }})</small>
+                    </td>
+                    <td>
+                      <div class="fw-bold">{{ res.donation.food_name }}</div>
+                      <small class="text-muted"><i class="bi bi-clock me-1"></i>Slot: {{ res.pickup_time or 'Immediate' }}</small>
+                    </td>
+                    <td>
+                      <span class="badge bg-light text-dark border">
+                        {{ res.requested_quantity }} {{ res.donation.unit }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge bg-success-subtle text-success fs-6 font-monospace px-3 py-1">
+                        {{ res.pickup_otp or 'Direct' }}
+                      </span>
+                    </td>
+                    <td class="text-end">
+                      <button type="button" class="btn btn-sm btn-fb-primary" data-bs-toggle="modal" data-bs-target="#confirmPickupModal{{ res.id }}">
+                        <i class="bi bi-check2-circle me-1"></i>Confirm Handover
+                      </button>
+
+                      <!-- Modal for Handover Confirmation -->
+                      <div class="modal fade" id="confirmPickupModal{{ res.id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog">
+                          <div class="modal-content">
+                            <form method="POST" action="{{ url_for('restaurant.confirm_collection') }}">
+                              <input type="hidden" name="reservation_id" value="{{ res.id }}">
+                              <div class="modal-header">
+                                <h5 class="modal-title h6 fw-bold">Confirm Food Handover #{{ res.id }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                              </div>
+                              <div class="modal-body text-start">
+                                <div class="p-3 bg-light rounded-3 border mb-3">
+                                  <div class="fw-bold">{{ res.donation.food_name }}</div>
+                                  <div class="small text-muted">{{ res.requested_quantity }} {{ res.donation.unit }} to {{ res.ngo.ngo_name }}</div>
+                                </div>
+
+                                <div class="mb-3">
+                                  <label class="form-label small fw-bold">Verification Pickup OTP</label>
+                                  <input type="text" name="otp" class="form-control font-monospace" placeholder="Enter 6-digit OTP provided by collector" value="{{ res.pickup_otp }}">
+                                  <div class="form-text">Verify the code shown on the NGO volunteer's screen.</div>
+                                </div>
+
+                                <div class="mb-3">
+                                  <label class="form-label small fw-bold">Volunteer / Collector Name</label>
+                                  <input type="text" name="collector_name" class="form-control" value="{{ res.ngo.contact_person }}">
+                                </div>
+
+                                <div class="mb-3">
+                                  <label class="form-label small fw-bold">Handover Notes (Optional)</label>
+                                  <input type="text" name="notes" class="form-control" placeholder="e.g. Handed over in 3 insulated thermal totes in hot condition">
+                                </div>
+                              </div>
+                              <div class="modal-footer">
+                                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-sm btn-success px-3">
+                                  <i class="bi bi-check-all me-1"></i>Complete & Confirm Handover
+                                </button>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-4 text-center text-muted">
+            <i class="bi bi-truck fs-2 text-muted d-block mb-2"></i>
+            <p class="mb-0 small">No approved reservations currently awaiting physical pickup.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Completed Collection History -->
+    <div class="fb-card">
+      <div class="fb-card-header">
+        <h5 class="h6 fw-bold mb-0">Completed Collection History</h5>
+        <span class="badge bg-success-subtle text-success">{{ collections|length }} Confirmed</span>
+      </div>
+      <div class="fb-card-body p-0">
+        {% if collections %}
+          <div class="table-responsive">
+            <table class="fb-table">
+              <thead>
+                <tr>
+                  <th>Collection ID</th>
+                  <th>NGO Organization</th>
+                  <th>Item Rescued</th>
+                  <th>Quantity Rescued</th>
+                  <th>Collected At</th>
+                  <th>Collector Rep</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for col in collections %}
+                  <tr>
+                    <td><strong>COL-{{ col.id }}</strong></td>
+                    <td>
+                      <div class="fw-bold">{{ col.reservation.ngo.ngo_name }}</div>
+                      <small class="text-muted">{{ col.reservation.ngo.location }}</small>
+                    </td>
+                    <td>
+                      <div class="fw-bold">{{ col.reservation.donation.food_name }}</div>
+                      <small class="text-muted">{{ col.reservation.donation.category }}</small>
+                    </td>
+                    <td>
+                      <span class="badge bg-success-subtle text-success fw-bold px-3 py-1">
+                        {{ col.collected_quantity }} {{ col.reservation.donation.unit }}
+                      </span>
+                    </td>
+                    <td>
+                      <div>{{ col.collected_at|datetimeformat }}</div>
+                      <small class="text-muted">{{ col.collected_at|timeago }}</small>
+                    </td>
+                    <td>{{ col.collector_name or 'Authorized Volunteer' }}</td>
+                    <td>
+                      <span class="badge bg-success border border-success">
+                        <i class="bi bi-shield-check me-1"></i>Confirmed
+                      </span>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-5 text-center text-muted">
+            <i class="bi bi-clock-history fs-1 text-muted d-block mb-3"></i>
+            <h5>No Completed Collections Yet</h5>
+            <p class="small">When NGOs pick up approved food batches, confirmed handover records will appear here.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Community Hunger Relief Impact — FoodBridge{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  {% include "ngo/sidebar.html" %}
+
+  <div class="dashboard-main">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Community Relief Impact</h1>
+        <p class="text-muted mb-0">Track total meals distributed, food weight rescued, and families fed.</p>
+      </div>
+      <div>
+        <button class="btn btn-outline-secondary" onclick="window.print()">
+          <i class="bi bi-printer me-1"></i>Print Impact Report
+        </button>
+      </div>
+    </div>
+
+    <!-- Impact Highlights -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon forest">
+            <i class="bi bi-heart-pulse-fill"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ "{:,}".format(impact.total_meals_rescued) }}</div>
+            <div class="stat-label">Meals Served</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon green">
+            <i class="bi bi-box-seam"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ impact.total_kg_rescued }} kg</div>
+            <div class="stat-label">Food Rescued</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon orange">
+            <i class="bi bi-truck"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ impact.total_collections_count }}</div>
+            <div class="stat-label">Pickups Completed</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-sm-6">
+        <div class="stat-card">
+          <div class="stat-icon blue">
+            <i class="bi bi-cloud-slash"></i>
+          </div>
+          <div>
+            <div class="stat-number">{{ impact.co2_saved_kg }} kg</div>
+            <div class="stat-label">CO₂e Diverted</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly Chart & Distribution Details -->
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="fb-card p-4 h-100">
+          <h5 class="h6 fw-bold mb-3">Community Meals Delivered Trend (Last 6 Months)</h5>
+          <canvas id="ngoImpactChart" height="240"></canvas>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="fb-card p-4 h-100">
+          <h5 class="h6 fw-bold mb-3">Rescue Categories Distributed</h5>
+          {% if impact.category_counts %}
+            <div class="d-flex flex-column gap-3 mt-3">
+              {% for cat, cnt in impact.category_counts.items() %}
+                <div>
+                  <div class="d-flex justify-content-between small fw-bold mb-1">
+                    <span>{{ cat }}</span>
+                    <span>{{ cnt }} batches</span>
+                  </div>
+                  <div class="progress" style="height: 8px;">
+                    {% set max_c = impact.total_donations_count if impact.total_donations_count > 0 else 1 %}
+                    <div class="progress-bar bg-primary" style="width: {{ (cnt / max_c * 100)|int }}%"></div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-muted small">No completed batches logged yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const ctx = document.getElementById('ngoImpactChart');
+    if (!ctx) return;
+
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: {{ impact.month_labels | tojson }},
+        datasets: [{
+          label: 'Meals Distributed',
+          data: {{ impact.rescued_by_month | tojson }},
+          borderColor: '#16423c',
+          backgroundColor: 'rgba(22, 66, 60, 0.1)',
+          fill: true,
+          tension: 0.3,
+          pointRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}

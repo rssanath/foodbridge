@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — FoodBridge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="fb-card p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="brand-icon mx-auto mb-3" style="width: 50px; height: 50px; font-size: 1.5rem;">
+            <i class="bi bi-heart-pulse-fill"></i>
+          </div>
+          <h2 class="h4 fw-bold">Welcome Back</h2>
+          <p class="text-muted small">Sign in to your FoodBridge portal</p>
+        </div>
+
+        <!-- Quick-Fill Demo Accounts -->
+        <div class="p-3 bg-light rounded-3 border mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-bold text-dark"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>One-Click Demo Login</span>
+            <span class="badge bg-secondary-subtle text-secondary small">Pre-configured</span>
+          </div>
+          <div class="d-grid gap-2">
+            <button type="button" class="btn btn-sm btn-outline-success text-start d-flex justify-content-between align-items-center" onclick="fillCredentials('restaurant')">
+              <span><i class="bi bi-shop me-2"></i>Restaurant Demo</span>
+              <span class="badge bg-success-subtle text-success">The Green Bistro</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary text-start d-flex justify-content-between align-items-center" onclick="fillCredentials('ngo')">
+              <span><i class="bi bi-building me-2"></i>NGO Partner Demo</span>
+              <span class="badge bg-primary-subtle text-primary">Helping Hands</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger text-start d-flex justify-content-between align-items-center" onclick="fillCredentials('admin')">
+              <span><i class="bi bi-shield-lock me-2"></i>Admin Demo</span>
+              <span class="badge bg-danger-subtle text-danger">Super Admin</span>
+            </button>
+          </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+          <div class="mb-3">
+            <label for="login-email" class="form-label small fw-bold">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-envelope text-muted"></i></span>
+              <input type="email" id="login-email" name="email" class="form-control" placeholder="name@organization.org" required>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="login-password" class="form-label small fw-bold mb-0">Password</label>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-key text-muted"></i></span>
+              <input type="password" id="login-password" name="password" class="form-control" placeholder="Enter your password" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-fb-primary w-100 py-2 fw-bold">
+            Sign In to FoodBridge
+          </button>
+        </form>
+
+        <div class="text-center mt-4 pt-3 border-top">
+          <p class="small text-muted mb-0">
+            Don't have an account yet? 
+            <a href="{{ url_for('auth.register') }}" class="text-success fw-bold text-decoration-none">Register Here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

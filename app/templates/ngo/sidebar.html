@@ -1,0 +1,74 @@
+<div class="dashboard-sidebar">
+  <div class="d-flex align-items-center gap-2 mb-3 pb-3 border-bottom">
+    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: 700;">
+      <i class="bi bi-building"></i>
+    </div>
+    <div class="overflow-hidden">
+      <div class="fw-bold text-dark text-truncate" style="font-size: 0.95rem;">{{ current_user.ngo_profile.ngo_name if current_user.ngo_profile else current_user.name }}</div>
+      <div class="small text-muted d-flex align-items-center gap-1">
+        {% if current_user.verification_status == 'approved' %}
+          <span class="badge bg-success-subtle text-success py-0 px-2" style="font-size: 0.7rem;">Verified NGO</span>
+        {% else %}
+          <span class="badge bg-warning-subtle text-warning py-0 px-2" style="font-size: 0.7rem;">Verification Pending</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-heading">Donations</div>
+  <ul class="nav flex-column mb-2">
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'ngo.dashboard' else '' }}" href="{{ url_for('ngo.dashboard') }}">
+        <i class="bi bi-grid-1x2-fill"></i>
+        <span>Dashboard</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'ngo.browse' else '' }}" href="{{ url_for('ngo.browse') }}">
+        <i class="bi bi-search-heart-fill text-danger"></i>
+        <span>Browse Food</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'ngo.reservations' else '' }}" href="{{ url_for('ngo.reservations') }}">
+        <i class="bi bi-bookmark-check-fill"></i>
+        <span>My Reservations</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'ngo.collections' else '' }}" href="{{ url_for('ngo.collections') }}">
+        <i class="bi bi-truck"></i>
+        <span>Collection Tracking</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-heading">Impact & Profile</div>
+  <ul class="nav flex-column mb-auto">
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'ngo.impact' else '' }}" href="{{ url_for('ngo.impact') }}">
+        <i class="bi bi-pie-chart-fill"></i>
+        <span>Meals Impact</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'ngo.profile' else '' }}" href="{{ url_for('ngo.profile') }}">
+        <i class="bi bi-person-badge-fill"></i>
+        <span>NGO Profile</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="{{ url_for('main.my_complaints') }}">
+        <i class="bi bi-chat-square-dots-fill"></i>
+        <span>Support Tickets</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="pt-3 mt-3 border-top">
+    <a href="{{ url_for('auth.logout') }}" class="nav-link text-danger py-2">
+      <i class="bi bi-box-arrow-right text-danger"></i>
+      <span>Sign Out</span>
+    </a>
+  </div>
+</div>

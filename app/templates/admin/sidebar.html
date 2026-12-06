@@ -1,0 +1,86 @@
+<div class="dashboard-sidebar">
+  <div class="d-flex align-items-center gap-2 mb-3 pb-3 border-bottom">
+    <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: 700;">
+      <i class="bi bi-shield-lock-fill"></i>
+    </div>
+    <div class="overflow-hidden">
+      <div class="fw-bold text-dark text-truncate" style="font-size: 0.95rem;">FoodBridge Admin</div>
+      <div class="small text-muted d-flex align-items-center gap-1">
+        <span class="badge bg-danger-subtle text-danger py-0 px-2" style="font-size: 0.7rem;">Super Administrator</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-heading">Governance</div>
+  <ul class="nav flex-column mb-2">
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'admin.dashboard' else '' }}" href="{{ url_for('admin.dashboard') }}">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'admin.users' else '' }}" href="{{ url_for('admin.users') }}">
+        <i class="bi bi-people-fill"></i>
+        <span>User Management</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'admin.verifications' else '' }}" href="{{ url_for('admin.verifications') }}">
+        <i class="bi bi-patch-check-fill text-warning"></i>
+        <span>Verification Queue</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-heading">Logistics Monitoring</div>
+  <ul class="nav flex-column mb-2">
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'admin.donations' else '' }}" href="{{ url_for('admin.donations') }}">
+        <i class="bi bi-box-seam-fill"></i>
+        <span>Food Donations</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'admin.reservations' else '' }}" href="{{ url_for('admin.reservations') }}">
+        <i class="bi bi-bookmark-check-fill"></i>
+        <span>Reservations</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'admin.collections' else '' }}" href="{{ url_for('admin.collections') }}">
+        <i class="bi bi-truck"></i>
+        <span>Collections</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-heading">Compliance & Reports</div>
+  <ul class="nav flex-column mb-auto">
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'admin.complaints' else '' }}" href="{{ url_for('admin.complaints') }}">
+        <i class="bi bi-exclamation-octagon-fill text-danger"></i>
+        <span>Complaints & Issues</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'admin.reports' else '' }}" href="{{ url_for('admin.reports') }}">
+        <i class="bi bi-graph-up-arrow text-success"></i>
+        <span>Reports & Analytics</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if request.endpoint == 'admin.logs' else '' }}" href="{{ url_for('admin.logs') }}">
+        <i class="bi bi-clock-history"></i>
+        <span>Activity Audit Logs</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="pt-3 mt-3 border-top">
+    <a href="{{ url_for('auth.logout') }}" class="nav-link text-danger py-2">
+      <i class="bi bi-box-arrow-right text-danger"></i>
+      <span>Sign Out</span>
+    </a>
+  </div>
+</div>
